@@ -1,0 +1,102 @@
+{
+  "server": {
+    "name": "mcp-server",
+    "title": "AI DevOps MCP Server",
+    "version": "0.1.0",
+    "protocol_version": "2025-06-18",
+    "timezone": "Asia/Shanghai"
+  },
+  "transport": {
+    "mode": "http",
+    "http": {
+      "host": "127.0.0.1",
+      "port": 19080,
+      "mcp_path": "/mcp",
+      "health_path": "/healthz",
+      "allowed_origins": [
+        "http://localhost",
+        "https://localhost",
+        "http://127.0.0.1",
+        "https://127.0.0.1",
+        "http://[::1]",
+        "https://[::1]"
+      ],
+      "read_header_timeout_seconds": 10,
+      "write_timeout_seconds": 60,
+      "idle_timeout_seconds": 120,
+      "shutdown_timeout_seconds": 10
+    }
+  },
+  "features": {
+    "es_enabled": true,
+    "prometheus_enabled": true,
+    "workspace_enabled": false
+  },
+  "es": {
+    "index_pattern": "*",
+    "default_connection": {
+      "hosts": [
+        "http://127.0.0.1:9200"
+      ],
+      "username": "mcp_logs_reader",
+      "password_env": "ES_MCP_PASSWORD",
+      "request_timeout_seconds": 8
+    }
+  },
+  "prometheus": {
+    "default_connection": {
+      "base_url": "http://127.0.0.1:9090",
+      "username": "prometheus_reader",
+      "password_env": "PROM_MCP_PASSWORD",
+      "skip_tls_verify": false,
+      "request_timeout_seconds": 8
+    },
+    "query_limits": {
+      "default_range_minutes": 30,
+      "max_range_minutes": 360,
+      "default_step_seconds": 30,
+      "min_step_seconds": 15,
+      "max_series": 50,
+      "max_points": 600,
+      "max_raw_series": 20,
+      "max_raw_points": 600
+    }
+  },
+  "workspace": {
+    "workspace_id": "uw-hzy",
+    "namespace": "agent-workspace",
+    "pod": "uw-hzy-0",
+    "service": "uw-hzy-svc",
+    "runtime": "agent-workspace:v3",
+    "controller_url": "http://127.0.0.1:18081",
+    "workspace_root": "/workspace",
+    "home": "/home/agent",
+    "request_timeout_seconds": 30
+  },
+  "query_limits": {
+    "default_time_range_minutes": 30,
+    "max_time_range_minutes": 120,
+    "default_limit": 50,
+    "max_limit": 200,
+    "default_context_limit": 100,
+    "max_context_limit": 300,
+    "default_top_n": 10,
+    "max_top_n": 30,
+    "default_bucket_terms": 10,
+    "max_bucket_terms": 30,
+    "error_pattern_scan_limit": 2000,
+    "page_size": 200
+  },
+  "redaction": {
+    "enabled": true,
+    "patterns": [
+      "(?i)((?:password|passwd|pwd|token|secret|api[_-]?key)\\s*[=:]\\s*)([^\\s,;]+)",
+      "(?i)(authorization\\s*:\\s*bearer\\s+)([^\\s,;]+)",
+      "(?i)(cookie\\s*:\\s*)([^\\r\\n]+)"
+    ]
+  },
+  "audit": {
+    "enabled": true,
+    "path": "logs/ai-tool-audit.jsonl"
+  }
+}
